@@ -1,0 +1,17 @@
+{
+ "name": "cam4_voxformer",
+ "group": "P4_CAMBEV",
+ "stage": "S-train",
+ "verdict": "pass",
+ "reason": "converged, above the constant map",
+ "metric": "val IoU, occupied cells (0.8 x 0.8 x 0.5 m)",
+ "value": 0.4455,
+ "chance": 0.2436,
+ "first10_loss": 1.56963,
+ "last10_loss": 0.61664,
+ "gpu_h": 0.065,
+ "gpu": "1",
+ "seed": 777,
+ "date": "2026-12-29 11:51",
+ "notes": "VoxFormer (Li et al. 2023): sparse queries at voxels proposed from predicted depth, cross-attention to the image, mask tokens for the rest and voxel self-attention. Workshop: depth trained with projected LiDAR points; with the image of another frame 0.1662; 10000 steps, batch 8; peak VRAM 2.1 GiB; seed 777"
+}
