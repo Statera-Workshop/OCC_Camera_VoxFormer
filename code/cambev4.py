@@ -175,7 +175,7 @@ def main():
     def go():
         s = seed()
         rng, dev = np.random.default_rng(s), torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        amp, d, occ = dev.type == "cuda", load(dev), m in ("monoscene", "voxformer")
+        amp, d, occ = dev.type == "cuda", load(dev), m not in ("lss", "bevformer")
 
         def tgt(sp, i):
             """target and valid cells (camera view)"""
@@ -234,6 +234,11 @@ def main():
                     z = (torch.cat([p, torch.ones_like(p[..., :1])], -1) @ d["P_train"][i][:, 2:].transpose(1, 2))[..., 0]
                     k = vis & (z > 2) & (z < 49)
                     loss = loss + 0.2 * F.cross_entropy(pick(x["depth"], t, vis)[k], (z[k] - 2).round().long().clamp(0, 47))
+                for h in x.get("aux", []):                                                       # camocc4.py: coarser scales
+                    k = G // h.shape[1]
+                    t = F.max_pool3d(y[:, None], k)[:, 0]
+                    n = F.max_pool3d(v[:, None].float(), k)[:, 0] > 0
+                    loss = loss + 0.25 * F.binary_cross_entropy_with_logits(h[n], t[n])
             opt.zero_grad()
             loss.backward()
             nn.utils.clip_grad_norm_(net.parameters(), 10)
